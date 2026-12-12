@@ -1,25 +1,31 @@
-# packMP3 wiki
+# packMP3
 
-packMP3 is a lossless MP3 (MPEG Audio Layer III) recompressor. It
-re-encodes the Huffman-coded spectral data with an adaptive arithmetic
-coder and reconstructs the exact original MP3, bit for bit.
+packMP3 recompresses MPEG audio files (MP3, and MP2/MP1 through the sibling packMP2 library) losslessly.
+An MP3 becomes a `.pm3` about 14 % smaller on average, and `packMP3 x` gives back the original file,
+bit for bit.
 
-For installation, CLI usage, and the library API, see the
-**[README](https://github.com/YadeWira/packMP3#readme)** — this wiki
-covers the topics that don't fit there.
+```
+packMP3 a song.mp3     # -> song.pm3
+packMP3 x song.pm3     # -> song.mp3, identical to the original
+```
+
+> **Maintenance only.** This repository only receives maintenance updates (bug and security fixes).
+> Its successor is [PMPA](https://github.com/YadeWira/PMPA), more robust and more secure; new
+> development happens there.
 
 ## Pages
 
-* **[FAQ](FAQ)** — common questions (why does my file get rejected, is it really lossless, etc.)
-* **[Format](Format)** — the `.pm3` archive format, the chunked (`-k`) container, version compatibility
-* **[Benchmarks](Benchmarks)** — packMP3 vs general-purpose compressors (gzip/bzip2/xz/zstd/brotli), and the `-k` ratio/speed trade-off
-* **[Troubleshooting](Troubleshooting)** — warnings, error tolerance, `-p`/`-d`/`-ver`
+[Installing](Installing) · [Using packMP3](Using-packMP3) · [What packMP3 handles](What-packMP3-handles) ·
+[Benchmarks](Benchmarks) · [Safety and robustness](Safety-and-robustness) · [Reporting bugs](Reporting-bugs) ·
+[Library](Library) · [Platforms](Platforms) · [Building](Building) · [Source layout](Source-layout) ·
+[How it works](How-it-works) · [Releases](Releases) · [FAQ](FAQ) · [Format](Format) · [Troubleshooting](Troubleshooting)
 
-## Related projects
+## Credits
 
-packMP3 is one of three sibling lossless recompressors sharing a common
-CLI convention:
+packMP3 is the result of countless hours of research and development. It started as **Matthias Stirner**'s
+master's thesis project for Ratisbon University, supervised by Prof. Dr. Christian Wolff. Prof. Dr. Gerhard
+Seelmann from Hochschule Aalen introduced Matthias to data compression at HTW Aalen University; without him,
+neither packJPG nor packMP3 would exist. Thanks to Stephan Busch of SqueezeChart.com for beta-testing the
+original packMP3. Logo and icon by Michael Kaufmann.
 
-* [packJPG](https://github.com/YadeWira/packJPG) — JPEG
-* [packPNG](https://github.com/YadeWira/packPNG) — PNG
-* packMP3 — MP3 (this project)
+Repository: https://github.com/YadeWira/packMP3 · Discussion: https://encode.su/threads/4517-packMP3-Full-MPEG

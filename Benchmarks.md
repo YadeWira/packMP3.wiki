@@ -1,51 +1,39 @@
 # Benchmarks
 
-Measured on the v2.0 release build, an 11-file corpus of real-world and
-`lame`-generated MP3s covering CBR (128/160/320 kbps), VBR (`-V0`/`-V2`),
-mono/stereo/joint stereo, and MPEG-1/MPEG-2. Percentages are *compressed
-size ÷ original size* — lower is better. Timings are per-file averages.
+Measured on 2026-12-12 with packMP3 v3.0f plus the maintenance branch (packMP2 v0.8.2, packJPG v5.0h),
+Linux x64, Intel Xeon E5-2697A v4 @ 2.60 GHz (64 threads, otherwise idle). Samples come from the local
+file-format corpus: **all 8 `.mp3` files it holds** and 8 of its real MP2 files. The corpus has few real MP3s, so
+treat these as indicative, not as a survey.
 
-## packMP3 vs general-purpose compressors
+## MP3
 
-packMP3 understands the MP3 bitstream (Huffman-coded spectral data,
-scalefactors, side info) and re-models each field with a dedicated
-adaptive arithmetic coder. General-purpose compressors see MP3 as
-already near-random bytes, since the Huffman coding and quantization
-already squeezed most of the redundancy out — that's exactly the
-redundancy packMP3's format-aware models can still find.
+Command: `packMP3 a -np -o -k1 -v1 -od<dir> <files>`
 
-| Compressor | Avg. size (smaller = better) |
-|---|---|
-| **packMP3 `-k1`** | **88.6%** |
-| brotli -q11 | 98.3% |
-| zstd -19 | 98.8% |
-| gzip -9 | 99.0% |
-| bzip2 -9 | 99.0% |
-| xz -9 | 99.3% |
-
-packMP3 saves **~11.4%**; the best general-purpose compressor (brotli)
-saves **~1.7%** on the same files — roughly 6-7× more compression,
-because it's the only one exploiting MP3-specific structure.
-
-The trade-off is CPU: packMP3's arithmetic coding is much slower per
-byte than gzip/zstd (hundreds of ms vs tens of ms per file in this
-corpus). brotli -q11 is the one general-purpose compressor that's
-*also* slow, and it still doesn't approach packMP3's ratio on MP3
-input.
-
-## `-k` ratio vs. speed
-
-`-k<n>` splits one file into `n` independent chunks so encode/decode can
-use multiple cores — at a small ratio cost (see
-[Format](Format#why-chunking-costs-some-ratio) for why). All values are
-fully lossless; only the ratio/speed trade-off changes.
-
-| `-k` | ratio | encode (avg) | decode (avg) |
+| File | Size | Packed / original | Time |
 |---|---|---|---|
-| `1` (default) | 88.6% | 265 ms | 274 ms |
-| `2` | 89.2% | 142 ms (~1.9×) | 153 ms (~1.8×) |
-| `4` | 89.8% | 82 ms (~3.2×) | 85 ms (~3.2×) |
+| 32bc_fruit.mp3 | 6,252,575 | 82.9 % | 2.46 s |
+| 32bc_darkbird.mp3 | 4,813,959 | 87.0 % | 1.84 s |
+| mp3-192.mp3 | 896,228 | 90.3 % | 0.33 s |
+| test2.mp3 | 764,176 | 88.1 % | 0.27 s |
+| example.mp3 | 566,002 | 87.1 % | 0.24 s |
+| unamed.mp3 | 290,871 | stored as is (100 %) | 0.01 s |
+| HOLIDAYI.MP3, MP3-TEMP.MP3 | under 2 KB | stored as is (about 100 %) | 0 s |
 
-Pick `-k1` for archival/bandwidth-constrained use where ratio matters
-most; pick `-k4` (or `-k0` for auto) for interactive/batch use where
-wall-clock time matters most.
+`unamed.mp3` is really a Layer II file with 12,848 bytes of non-audio data after its first frame, which the
+MP2 backend cannot store losslessly, so packMP3 keeps it verbatim. The five files that compress give 82.9 % to
+90.3 % of the original.
+
+Whole run: 8 files, 85.7 % of the original, 2,568 KB/s, 5.17 s.
+
+## MP2
+
+Command: `packMP3 a -np -o -v1 -od<dir> <files>` (packMP2, zstd for files under 128 KB and zpaq level 4 above).
+Eight real files from 0.67 to 2.2 MB: 75.7 % to 86.4 % of the original, 83.0 % overall.
+
+## Chunking
+
+Corpus average from an earlier release: `-k1` 88.6 % / 265 ms, `-k2` 89.2 % / 142 ms, `-k4` 89.8 % / 82 ms.
+
+## Not measured
+
+No comparison against other tools is published here yet. The scripts used for corpus runs are in `scripts/`.

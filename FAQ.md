@@ -1,66 +1,30 @@
 # FAQ
 
-### Is packMP3 really lossless?
+**Is it really lossless?** Yes: `x` returns the original file bit for bit, tags and padding included. Use
+`a -ver` to have every file checked after compression, and see [Safety and robustness](Safety-and-robustness).
 
-Yes. `packMP3 a` never writes an archive it can't reconstruct exactly.
-If you want the strongest guarantee, pass `-ver`: it compresses,
-decompresses in memory, and byte-compares against the original before
-writing anything to disk — if that comparison fails, no archive is
-written and an error is shown instead.
+**How much does it save?** About 14 % on MP3 (83-90 % of the original on the 5 real files measured) and 76-86 %
+on MP2. See [Benchmarks](Benchmarks).
 
-The one way to lose byte-exactness is asking for it explicitly with
-`-p` (proceed on warnings) or `-d` (discard ID3 metadata) — both are
-documented trade-offs, never silent.
+**Does it work on Windows and Linux alike?** Yes, same format and same results; only MP2/MP1 compression is
+slower on Windows. See [Platforms](Platforms).
 
-### Why was my MP3 rejected / not compressed?
+**What happens with a damaged file?** A damaged MP3 may be rejected, or compressed with `-p` at the cost of
+byte-exactness. A damaged `.pm3` is refused with an error and exit code 1. packMP3 does not repair anything.
+Very rarely a damaged MP3 compresses to a `.pm3` that will not decode, so use `-ver` for audio you cannot recreate.
 
-packMP3 needs to fully understand the MP3 bitstream to re-encode it, so
-it's stricter than a media player. Common reasons:
+**Why did it say "1 ok" and store my file as is?** When compression does not help (tiny files, or files the
+backend cannot take, such as an MP2 with junk between frames), the file is kept verbatim and the ratio is about
+100 %. It still decodes to the original.
 
-* **Not MPEG-1/2/2.5 Layer III.** Layer I (`.mp1`) and Layer II
-  (`.mp2`) use a different, non-Huffman coding scheme — currently
-  disabled (see [Format](Format)).
-* **Free-format bitrate.** Rare in practice; rejected cleanly.
-* **Mixed block types within one granule** (long and short blocks
-  mixed). Some encoders emit this on transients; rejected cleanly.
-* A genuinely malformed/corrupt file.
+**Threads?** `-th<N>` processes N files at once; `-k<N>` splits one file into N chunks (a little less ratio, more
+speed). Both can be combined.
 
-In every case above, the file is left untouched — packMP3 never
-produces a broken or partial archive.
+**Can I embed it?** Yes, through the C library, MP3 only. See [Library](Library).
 
-### What's the difference between `-th` and `-k`?
+**Why a `-od` error?** The path is glued to the switch: `-odout/`. A bare `-od` is an unknown switch (exit 2).
 
-`-th<n>` parallelizes **across files** in a batch (each file still
-processed on one thread). `-k<n>` parallelizes **within one file**,
-splitting it into independent chunks. See
-[Benchmarks](Benchmarks#-k-ratio-vs-speed) for the numbers. They
-compose: `-th4 -k4` on an 16-core machine uses all 16 cores across a
-batch of large files.
+**Is it still developed?** Only maintained (bug and security fixes). The successor is
+[PMPA](https://github.com/YadeWira/PMPA), where new development happens.
 
-### Does `-k` change the ratio?
-
-Yes, a little — `-k1` (default) gives the best ratio; higher `-k`
-values trade some ratio for speed because each chunk's model starts
-fresh instead of learning from the whole file. Every `-k` value is
-still fully lossless. See the trade-off table in
-[Benchmarks](Benchmarks#-k-ratio-vs-speed).
-
-### Are `.pm3` archives portable across Linux/Windows?
-
-Yes — a `.pm3` archive is byte-for-byte identical regardless of which
-platform produced it, for the same `-k` value. Verified on Linux x64,
-Windows 7 SP1 (x86/x64) and Windows 10 x64 in this release.
-
-### Can old `.pmp` files (pre-v2.0) still be decompressed?
-
-No — v2.0 changed the entropy models and archive format. v1.x `.pmp`
-archives need a v1.x binary to decompress; v2.0 gives a clean
-incompatibility error rather than garbage output. See
-[Format](Format#version-compatibility).
-
-### Will Layer I/II (`.mp1`/`.mp2`) support come back?
-
-The codec for it already exists in the source (a separate arithmetic
-model, never touching the Layer III path) but is disabled for this
-release. Those files are rejected cleanly with a message, never
-damaged. Re-enabling is a future decision, not a technical blocker.
+**How do I report a bug or a vulnerability?** See [Reporting bugs](Reporting-bugs).
